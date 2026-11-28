@@ -19,7 +19,9 @@ JPA 를 사용하는 서비스용 공통 코드. `common-core` 를 포함한다.
    │  └ RetryableJobEntity        + attempts, nextRunAt, lastError (status = RetryableJobStatus) ← 실패하면 간격을 두고 다시 시도하는 작업
    ├ JwtRefreshTokenEntity<SUBJECT_ID, REVOKE_REASON>  + subject, familyId, jti, previousJti, tokenHash, expiresAt, revoked*  ← refresh 토큰 로테이션
    └ TimeEntity                   + updatedAt
+      ├ StorageTimeEntity         + 파일 정보                 ← 업로드 기록. 감사자 · 대상은 사용처가 정한다
       ├ SoftDeleteTimeEntity      + deletedAt
+      │  └ SoftDeleteStorageEntity + 파일 정보                ← 지우지 않고 남기는 업로드 기록
       └ AuditEntity               + createdBy, updatedBy
          └ SoftDeleteAuditEntity  + deletedAt, deletedBy
   ```
@@ -78,6 +80,8 @@ JPA 를 사용하는 서비스용 공통 코드. `common-core` 를 포함한다.
 |---|---|
 | `StorageEntity` | `CreatedAtEntity` + 오브젝트 스토리지 업로드 파일 정보(`storageKey`, `originalFilename`, `contentType`, `sizeBytes`), `createdBy` |
 | `PolymorphicStorageEntity<TARGET_TYPE>` | `StorageEntity` + 대상 종류 / 식별자(`targetType`, `targetId`) |
+| `StorageTimeEntity` | `TimeEntity` + 파일 정보만. 생성자 · 대상은 사용처가 감사자 타입과 함께 선언한다 — 대상을 나중에 붙이거나 감사자를 회원 PK(Long) 로 둘 때 |
+| `SoftDeleteStorageEntity` | `SoftDeleteTimeEntity` + 파일 정보만(soft delete). 삭제자 · 대상은 사용처가 선언하고, 조회에서 빼려면 `@SQLRestriction("deleted_at is null")` 을 붙인다 |
 
 ### `com.iturtle.jpa.entity.messaging`
 
