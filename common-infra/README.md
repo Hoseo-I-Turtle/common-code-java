@@ -60,6 +60,8 @@
 ### Redis
 
 - 연결과 `StringRedisTemplate` 은 Spring Boot(`spring-boot-starter-data-redis`, `spring.data.redis.*`)가 만든다. 이 모듈은 연결을 만들지 않는다.
+- 연결 값은 `iturtle.infra.redis.host` / `port` / `password` 에 적으면 `spring.data.redis.*` 로 넘겨준다(`InfraConnectionListener`).
+  비운 값은 넘기지 않고(Boot 기본 localhost:6379), 서비스가 `spring.data.redis.*` 에 직접 적은 값이 이긴다. 타임아웃 같은 상세 설정은 `spring.data.redis.*` 에 적는다.
 - `iturtle.infra.redis.enabled=true` 이고 `StringRedisTemplate` 빈이 있으면 `RedisStore` 가 등록된다.
 - `RedisStore` 의 기본 메서드는 Redis 가 응답하지 않으면 WARN 로그(`com.iturtle.error`)만 남기고 「없음」으로 답한다 (캐시처럼 없어도 되는 값).
   같은 작업의 실패는 10초에 한 번만 남기고 생략한 건수를 함께 남긴다. 스택 트레이스는 DEBUG 에서만 남긴다.
@@ -72,6 +74,10 @@
 
 - 접속과 `SqsAsyncClient` / `SqsTemplate` / 리스너 처리는 Spring Cloud AWS(`spring-cloud-aws-starter-sqs`, `spring.cloud.aws.*`)가 맡는다.
   이 모듈은 클라이언트를 만들지 않고 발행 인터페이스, 리스너 팩토리, DLQ 읽기만 얹는다.
+- 연결 값은 `iturtle.infra.message-queue.region` / `endpoint` / `access-key` / `secret-key` 에 적으면
+  `spring.cloud.aws.region.static` / `sqs.endpoint` / `credentials.*` 로 넘겨준다(`InfraConnectionListener`). 비운 값은 넘기지 않는다 —
+  `endpoint` 가 비면 AWS, 키가 비면 AWS SDK 기본 체인(`AWS_ACCESS_KEY_ID` · IAM 역할). 켜면 `spring.cloud.aws.sqs.queue-not-found-strategy=fail` 도
+  기본으로 둔다. 서비스가 `spring.cloud.aws.*` 에 직접 적은 값이 이긴다.
 - `iturtle.infra.message-queue.enabled=true`, `type=sqs` 이고 `SqsAsyncClient` 빈이 있으면 등록된다. 설정 예시는 `MessageQueueProperties` javadoc.
 - 큐 이름은 별칭으로 `iturtle.infra.message-queue.queues.<별칭>.name`(DLQ 를 읽으면 `.dead-letter-name` 도)에 적는다.
   환경마다 다른 이름을 코드에 적지 않는다. 적은 큐와 DLQ 가 실제로 없으면 기동에 실패한다 (발행만 하는 큐의 오타도 잡힌다).
