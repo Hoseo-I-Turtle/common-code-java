@@ -28,6 +28,9 @@ import org.springframework.util.StringUtils;
  * SQS 를 켜면 발행 쪽도 없는 큐를 만들지 않게 {@code spring.cloud.aws.sqs.queue-not-found-strategy=fail} 을 둔다(리스너 팩토리와 같은 정책).
  * 우선순위가 가장 낮아, 서비스가 {@code spring.*} 에 같은 키를 직접 적으면 그 값이 쓰인다. 타임아웃 같은 상세 설정은 서비스가 {@code spring.*} 에 적는다.
  * Boot 3 와 4 에서 EnvironmentPostProcessor 의 패키지가 다르므로 양쪽에 있는 이벤트로 구현한다(HttpClientDefaultsListener 와 같다).
+ * <p>
+ * 값은 설정을 다 읽은 순간에 한 번 옮긴다. 그 뒤에 들어오는 값(시험의 {@code @DynamicPropertySource} 등)은 보지 못해
+ * 조용히 기본 주소로 붙으므로, 그런 곳에서는 {@code spring.*} 키(예: {@code spring.data.redis.host})를 직접 넣는다.
  */
 public class InfraConnectionListener implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
 
