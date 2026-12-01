@@ -1,5 +1,6 @@
 package com.iturtle.infra.sms.aligo;
 
+import com.iturtle.core.exception.InvalidConfigurationException;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -42,7 +43,7 @@ public record AligoSmsProperties(
      */
     public void requireComplete() {
         if (isBlank(apiKey) || isBlank(userId) || isBlank(sender)) {
-            throw new IllegalStateException(
+            throw new InvalidConfigurationException(
                     "iturtle.infra.sms.providers.aligo 의 api-key · user-id · sender 를 모두 설정해야 합니다.");
         }
     }

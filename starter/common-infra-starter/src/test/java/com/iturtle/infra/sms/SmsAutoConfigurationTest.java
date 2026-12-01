@@ -7,6 +7,7 @@ import com.iturtle.infra.sms.aligo.AligoSmsGateway;
 import com.iturtle.infra.sms.core.DisabledSmsSender;
 import com.iturtle.infra.sms.core.RoutingSmsSender;
 import com.iturtle.infra.sms.phone.PhoneNumber;
+import com.iturtle.infra.sms.solapi.SolapiSmsGateway;
 import com.iturtle.infra.sms.test.TestSmsGateway;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -63,7 +64,7 @@ class SmsAutoConfigurationTest {
                     SmsSendResult result = context.getBean(SmsSender.class).send(message);
 
                     assertThat(result.isAccepted()).isTrue();
-                    assertThat(result.gatewayId()).isEqualTo(TestSmsGateway.ID);
+                    assertThat(result.provider()).isEqualTo(SmsProvider.TEST);
                     assertThat(context.getBean(TestSmsGateway.class).sent()).containsExactly(message);
                 });
     }
@@ -79,6 +80,20 @@ class SmsAutoConfigurationTest {
     }
 
     @Test
+    void solapiWhenEnabled() {
+        runner.withPropertyValues("iturtle.infra.sms.enabled=true", "iturtle.infra.sms.test-bean=false",
+                        "iturtle.infra.sms.providers.solapi.enabled=true",
+                        "iturtle.infra.sms.providers.solapi.api-key=k",
+                        "iturtle.infra.sms.providers.solapi.api-secret=s",
+                        "iturtle.infra.sms.providers.solapi.sender=0215880000",
+                        "iturtle.infra.sms.routes.default=solapi")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(SolapiSmsGateway.class);
+                    assertThat(context).doesNotHaveBean(AligoSmsGateway.class);
+                });
+    }
+
+    @Test
     void failsToStartWhenRouteNamesMissingProvider() {
         runner.withPropertyValues("iturtle.infra.sms.enabled=true", "iturtle.infra.sms.test-bean=false",
                         "iturtle.infra.sms.routes.default=aligo")
@@ -87,7 +102,7 @@ class SmsAutoConfigurationTest {
 
     @Test
     void serviceBeanUsed() {
-        SmsSender custom = msg -> SmsSendResult.accepted("custom", "1");
+        SmsSender custom = msg -> SmsSendResult.accepted(SmsProvider.TEST, "1");
         runner.withBean(SmsSender.class, () -> custom)
                 .withPropertyValues("iturtle.infra.sms.enabled=true")
                 .run(context -> assertThat(context).getBean(SmsSender.class).isSameAs(custom));

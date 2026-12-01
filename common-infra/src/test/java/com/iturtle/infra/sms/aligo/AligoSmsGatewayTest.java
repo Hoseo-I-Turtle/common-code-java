@@ -10,8 +10,10 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.iturtle.core.exception.InvalidConfigurationException;
 import com.iturtle.infra.sms.SmsFailureReason;
 import com.iturtle.infra.sms.SmsMessage;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSendResult;
 import com.iturtle.infra.sms.phone.PhoneNumberParser;
 import org.junit.jupiter.api.Test;
@@ -58,12 +60,12 @@ class AligoSmsGatewayTest {
                 .andExpect(content().formData(form))
                 .andRespond(withSuccess("""
                         {"result_code":"1","message":"success","msg_id":"123456789","success_cnt":1,"error_cnt":0,"msg_type":"SMS"}
-                        """, MediaType.APPLICATION_JSON));
+                        """, MediaType.TEXT_HTML)); // 알리고는 JSON 을 text/html 로 준다
 
         SmsSendResult result = gateway.send(message);
 
         assertThat(result.isAccepted()).isTrue();
-        assertThat(result.gatewayId()).isEqualTo("aligo");
+        assertThat(result.provider()).isEqualTo(SmsProvider.ALIGO);
         assertThat(result.providerMessageId()).isEqualTo("123456789");
         server.verify();
     }
@@ -89,8 +91,8 @@ class AligoSmsGatewayTest {
 
         server.expect(requestTo(BASE_URL + "/send/"))
                 .andRespond(withSuccess("""
-                        {"result_code":-101,"message":"인증오류입니다."}
-                        """, MediaType.APPLICATION_JSON));
+                        {"result_code":-101,"message":"\uc778\uc99d\uc624\ub958\uc785\ub2c8\ub2e4."}
+                        """, MediaType.TEXT_HTML)); // 2026-12-01 가짜 키로 받은 실제 응답
 
         SmsSendResult result = gateway.send(message);
 
@@ -121,7 +123,7 @@ class AligoSmsGatewayTest {
     @Test
     void missingKeyFailsAtStartup() {
         assertThatThrownBy(() -> new AligoSmsGateway(new AligoSmsProperties(true, "", "u", "02", false, null), builder))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidConfigurationException.class)
                 .hasMessageContaining("api-key");
     }
 }

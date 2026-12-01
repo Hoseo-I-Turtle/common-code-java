@@ -1,14 +1,18 @@
 package com.iturtle.infra.sms.core;
 
+import com.iturtle.core.exception.InvalidConfigurationException;
+import com.iturtle.core.strategy.StrategyRegistry;
 import com.iturtle.infra.sms.SmsFailureReason;
 import com.iturtle.infra.sms.SmsMessage;
 import com.iturtle.infra.sms.SmsSendResult;
 import com.iturtle.infra.sms.SmsSender;
 import com.iturtle.infra.sms.SmsProperties;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.spi.SmsGateway;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,12 +32,17 @@ public class RoutingSmsSender implements SmsSender {
     private static final Logger log = LoggerFactory.getLogger(RoutingSmsSender.class);
 
     private final SmsRoutingPolicy policy;
-    private final SmsGatewayRegistry registry;
+    private final StrategyRegistry<SmsProvider, SmsGateway> registry;
+    private final Set<SmsProvider> registered;
     private final boolean fallbackEnabled;
 
-    public RoutingSmsSender(SmsProperties properties, SmsGatewayRegistry registry) {
+    /**
+     * @throws InvalidConfigurationException 업체 이름이 겹치거나, routes 가 비었거나, routes 에 없는 업체가 적혔을 때
+     */
+    public RoutingSmsSender(SmsProperties properties, List<SmsGateway> gateways) {
         this.policy = new SmsRoutingPolicy(properties);
-        this.registry = registry;
+        this.registry = new StrategyRegistry<>(gateways);
+        this.registered = gateways.stream().map(SmsGateway::provider).collect(Collectors.toUnmodifiableSet());
         this.fallbackEnabled = properties.fallbackEnabled();
 
         validateRoutes();
@@ -42,7 +51,7 @@ public class RoutingSmsSender implements SmsSender {
     @Override
     public SmsSendResult send(SmsMessage message) {
         if (message == null) {
-            return SmsSendResult.failed(SmsSendResult.NO_GATEWAY, SmsFailureReason.INVALID_NUMBER);
+            return SmsSendResult.failed(null, SmsFailureReason.INVALID_NUMBER);
         }
 
         String regionCode = message.to().regionCode();
@@ -74,14 +83,14 @@ public class RoutingSmsSender implements SmsSender {
                 return last;
             }
 
-            log.warn("[문자] 업체가 받지 않아 다음 업체로 넘긴다. gateway={}, reason={}", gateway.id(), last.reason());
+            log.warn("[문자] 업체가 받지 않아 다음 업체로 넘긴다. gateway={}, reason={}", gateway.provider(), last.reason());
         }
 
         return last;
     }
 
     private List<SmsGateway> candidatesFor(String regionCode) {
-        return policy.gatewayIdsFor(regionCode).stream()
+        return policy.providersFor(regionCode).stream()
                 .map(registry::find)
                 .flatMap(Optional::stream)
                 .filter(gateway -> gateway.capabilities().supports(regionCode))
@@ -96,31 +105,31 @@ public class RoutingSmsSender implements SmsSender {
             SmsSendResult result = gateway.send(message);
 
             if (result == null) {
-                log.error("[문자] 업체가 결과를 돌려주지 않았다. gateway={}", gateway.id());
+                log.error("[문자] 업체가 결과를 돌려주지 않았다. gateway={}", gateway.provider());
 
-                return SmsSendResult.failed(gateway.id(), SmsFailureReason.UNKNOWN);
+                return SmsSendResult.failed(gateway.provider(), SmsFailureReason.UNKNOWN);
             }
 
             return result;
         } catch (RuntimeException e) {
-            log.error("[문자] 업체가 예외를 던졌다. gateway={}, type={}", gateway.id(), e.getClass().getSimpleName());
+            log.error("[문자] 업체가 예외를 던졌다. gateway={}, type={}", gateway.provider(), e.getClass().getSimpleName());
 
-            return SmsSendResult.failed(gateway.id(), SmsFailureReason.UNKNOWN);
+            return SmsSendResult.failed(gateway.provider(), SmsFailureReason.UNKNOWN);
         }
     }
 
     private void validateRoutes() {
-        Set<String> referenced = policy.referencedGatewayIds();
+        Set<SmsProvider> referenced = policy.referencedProviders();
 
         if (referenced.isEmpty()) {
-            throw new IllegalStateException(
+            throw new InvalidConfigurationException(
                     "iturtle.infra.sms.enabled=true 이지만 iturtle.infra.sms.routes 가 비어 있습니다. 예: iturtle.infra.sms.routes.default=aligo");
         }
 
-        for (String id : referenced) {
-            if (registry.find(id).isEmpty()) {
-                throw new IllegalStateException(
-                        "iturtle.infra.sms.routes 에 적힌 문자 업체 '" + id + "' 가 등록돼 있지 않습니다. 등록된 업체=" + registry.ids());
+        for (SmsProvider provider : referenced) {
+            if (registry.find(provider).isEmpty()) {
+                throw new InvalidConfigurationException(
+                        "iturtle.infra.sms.routes 에 적힌 문자 업체 '" + provider + "' 가 등록돼 있지 않습니다. 등록된 업체=" + registered);
             }
         }
     }

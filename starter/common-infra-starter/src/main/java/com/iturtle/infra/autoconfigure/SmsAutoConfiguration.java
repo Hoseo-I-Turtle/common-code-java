@@ -1,14 +1,17 @@
 package com.iturtle.infra.autoconfigure;
 
 import com.iturtle.infra.sms.SmsProperties;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSender;
 import com.iturtle.infra.sms.aligo.AligoSmsGateway;
 import com.iturtle.infra.sms.aligo.AligoSmsProperties;
 import com.iturtle.infra.sms.core.DisabledSmsSender;
+import com.iturtle.infra.sms.solapi.SolapiSmsGateway;
+import com.iturtle.infra.sms.solapi.SolapiSmsProperties;
 import com.iturtle.infra.sms.core.RoutingSmsSender;
-import com.iturtle.infra.sms.core.SmsGatewayRegistry;
 import com.iturtle.infra.sms.spi.SmsGateway;
 import com.iturtle.infra.sms.test.TestSmsGateway;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -57,15 +60,15 @@ public class SmsAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         SmsSender smsSender(SmsProperties properties, ObjectProvider<SmsGateway> gateways) {
-            SmsGatewayRegistry registry = new SmsGatewayRegistry(gateways.orderedStream().toList());
+            List<SmsGateway> registered = gateways.orderedStream().toList();
 
             if (properties.isTestBean()) {
                 log.warn("[문자] iturtle.infra.sms.test-bean=true — 실제 문자는 나가지 않고 로그만 남는다.");
 
-                return new RoutingSmsSender(properties.routedOnlyTo(TestSmsGateway.ID), registry);
+                return new RoutingSmsSender(properties.routedOnlyTo(SmsProvider.TEST), registered);
             }
 
-            return new RoutingSmsSender(properties, registry);
+            return new RoutingSmsSender(properties, registered);
         }
 
         @Bean
@@ -91,6 +94,22 @@ public class SmsAutoConfiguration {
                 @ConditionalOnMissingBean
                 AligoSmsGateway aligoSmsGateway(AligoSmsProperties properties) {
                     return new AligoSmsGateway(properties);
+                }
+            }
+
+            /**
+             * 요청 · 응답이 JSON 이라 RestClient 에 Jackson 변환기가 있어야 한다(웹 서비스면 있다).
+             */
+            @Configuration(proxyBeanMethods = false)
+            @ConditionalOnClass(name = "org.springframework.web.client.RestClient")
+            @ConditionalOnProperty(prefix = PREFIX + ".providers.solapi", name = "enabled", havingValue = "true")
+            @EnableConfigurationProperties(SolapiSmsProperties.class)
+            static class Solapi {
+
+                @Bean
+                @ConditionalOnMissingBean
+                SolapiSmsGateway solapiSmsGateway(SolapiSmsProperties properties) {
+                    return new SolapiSmsGateway(properties);
                 }
             }
         }

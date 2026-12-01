@@ -1,6 +1,7 @@
 package com.iturtle.infra.sms.core;
 
 import com.iturtle.infra.sms.SmsProperties;
+import com.iturtle.infra.sms.SmsProvider;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,7 +13,7 @@ import java.util.stream.Collectors;
 class SmsRoutingPolicy {
 
     private final Set<String> allowedCountries;
-    private final Map<String, List<String>> routes;
+    private final Map<String, List<SmsProvider>> routes;
 
     SmsRoutingPolicy(SmsProperties properties) {
         this.allowedCountries = properties.allowedCountries();
@@ -26,8 +27,8 @@ class SmsRoutingPolicy {
     /**
      * 그 국가의 규칙이 있으면 그것을, 없으면 기본 규칙을 돌려준다. 앞이 우선이다.
      */
-    List<String> gatewayIdsFor(String regionCode) {
-        List<String> specific = routes.get(regionCode);
+    List<SmsProvider> providersFor(String regionCode) {
+        List<SmsProvider> specific = routes.get(regionCode);
 
         if (specific != null) {
             return specific;
@@ -37,9 +38,9 @@ class SmsRoutingPolicy {
     }
 
     /**
-     * 규칙에 적힌 모든 업체 이름. 기동 때 등록된 업체와 맞춰 보는 데 쓴다.
+     * 규칙에 적힌 모든 업체. 기동 때 등록된 업체와 맞춰 보는 데 쓴다.
      */
-    Set<String> referencedGatewayIds() {
+    Set<SmsProvider> referencedProviders() {
         return routes.values().stream()
                 .flatMap(List::stream)
                 .collect(Collectors.toUnmodifiableSet());
