@@ -13,7 +13,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpConnectTimeoutException;
 import java.nio.charset.Charset;
 import java.time.Duration;
-import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -29,6 +30,8 @@ import org.springframework.web.client.RestClientResponseException;
  * <p>
  * 알리고는 실패도 HTTP 200 으로 주고 {@code result_code} 가 음수다(예: -101 인증오류). 이것은 받지 않았음이 확실해
  * {@code PROVIDER_REJECTED} 다. 응답을 읽지 못한 타임아웃은 받았는지 알 수 없어 {@code UNKNOWN} 이다.
+ * <p>
+ * 응답 본문은 JSON 이지만 Content-Type 이 text/html 이라(2026-12-01 실제 응답) JSON 변환기를 쓰지 않고 문자열로 받아 읽는다.
  */
 public class AligoSmsGateway implements SmsGateway {
 
@@ -76,12 +79,12 @@ public class AligoSmsGateway implements SmsGateway {
     @Override
     public SmsSendResult send(SmsMessage message) {
         try {
-            Map<?, ?> response = restClient.post()
+            String response = restClient.post()
                     .uri(SEND_PATH)
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(form(message))
                     .retrieve()
-                    .body(Map.class);
+                    .body(String.class);
 
             return toResult(response, message);
         } catch (RestClientResponseException e) {
@@ -118,34 +121,27 @@ public class AligoSmsGateway implements SmsGateway {
         return "0" + to.e164().substring(countryPrefix.length());
     }
 
-    private SmsSendResult toResult(Map<?, ?> response, SmsMessage message) {
-        if (response == null) {
-            return failed(SmsFailureReason.UNKNOWN, "응답 본문 없음", message);
-        }
-
-        Integer resultCode = intValue(response.get("result_code"));
+    private SmsSendResult toResult(String response, SmsMessage message) {
+        Integer resultCode = intField(response, "result_code");
 
         if (resultCode == null) {
-            return failed(SmsFailureReason.UNKNOWN, "result_code 없음", message);
+            return failed(SmsFailureReason.UNKNOWN, "result_code 를 읽지 못함", message);
         }
 
         if (resultCode < 0) {
-            return failed(SmsFailureReason.PROVIDER_REJECTED,
-                    "result_code=" + resultCode + ", message=" + response.get("message"), message);
+            return failed(SmsFailureReason.PROVIDER_REJECTED, "result_code=" + resultCode + ", response=" + response, message);
         }
 
-        Integer successCount = intValue(response.get("success_cnt"));
+        Integer successCount = intField(response, "success_cnt");
 
         if (resultCode != SUCCESS || successCount == null || successCount < 1) {
-            return failed(SmsFailureReason.PROVIDER_REJECTED,
-                    "result_code=" + resultCode + ", success_cnt=" + successCount + ", message=" + response.get("message"),
-                    message);
+            return failed(SmsFailureReason.PROVIDER_REJECTED, "result_code=" + resultCode + ", response=" + response, message);
         }
 
-        String msgId = String.valueOf(response.get("msg_id"));
+        Integer msgId = intField(response, "msg_id");
         log.info("[문자:aligo] 접수됐다. {} msgId={}, testMode={}", message, msgId, properties.testMode());
 
-        return SmsSendResult.accepted(SmsProvider.ALIGO, msgId);
+        return SmsSendResult.accepted(SmsProvider.ALIGO, String.valueOf(msgId));
     }
 
     private SmsSendResult failed(SmsFailureReason reason, String detail, SmsMessage message) {
@@ -178,22 +174,17 @@ public class AligoSmsGateway implements SmsGateway {
     }
 
     /**
-     * 알리고는 숫자를 숫자로도 문자열로도 준다.
+     * 평평한 JSON 에서 정수 필드 하나를 읽는다. 알리고는 숫자를 숫자로도 문자열로도 준다("1" · 1).
+     * shortcut: 중첩 · 배열이 없는 send 응답만 읽는다, 다른 API(list 등)를 붙이면 JSON 라이브러리로 바꾼다.
      */
-    private static Integer intValue(Object value) {
-        if (value instanceof Number number) {
-            return number.intValue();
+    static Integer intField(String json, String name) {
+        if (json == null) {
+            return null;
         }
 
-        if (value instanceof String text) {
-            try {
-                return Integer.valueOf(text.strip());
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
+        Matcher matcher = Pattern.compile("\"" + Pattern.quote(name) + "\"\\s*:\\s*\"?(-?\\d+)\"?").matcher(json);
 
-        return null;
+        return matcher.find() ? Integer.valueOf(matcher.group(1)) : null;
     }
 
     private static JdkClientHttpRequestFactory requestFactory() {
