@@ -1,4 +1,4 @@
-// 인프라 공통 코드 (오브젝트 스토리지, Redis, SQS). 인프라 SDK 는 서비스가 쓰는 것만 직접 추가한다. 빈 등록은 common-infra-starter 가 한다
+// 인프라 공통 코드 (오브젝트 스토리지, Redis, SQS, 문자). 인프라 SDK 는 서비스가 쓰는 것만 직접 추가한다. 빈 등록은 common-infra-starter 가 한다
 apply plugin: 'io.spring.dependency-management'
 
 dependencyManagement {
@@ -20,11 +20,16 @@ dependencies {
     compileOnly "io.minio:minio:${minioVersion}"                                    // 스토리지 type=minio
     compileOnly 'org.springframework.data:spring-data-redis'                        // RedisStore. 연결은 서비스의 spring-boot-starter-data-redis
     compileOnly "io.awspring.cloud:spring-cloud-aws-sqs:${springCloudAwsVersion}"   // SQS. 클라이언트 / 리스너는 서비스의 spring-cloud-aws-starter-sqs
+    compileOnly "com.googlecode.libphonenumber:libphonenumber:${libphonenumberVersion}" // 문자 PhoneNumberParser
+    compileOnly 'org.springframework:spring-web'                                    // 문자 업체 HTTP 호출(RestClient)
 
     // 테스트
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.data:spring-data-redis'
     testImplementation 'io.lettuce:lettuce-core'
+    testImplementation "com.googlecode.libphonenumber:libphonenumber:${libphonenumberVersion}"
+    testImplementation 'org.springframework:spring-web'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
     // 실제 서버 테스트 (Docker 가 없으면 건너뜀). Boot 4 의 Testcontainers 2 에서 모듈 이름이 바뀌었다
     testImplementation isTestBoot4 ? 'org.testcontainers:testcontainers-junit-jupiter' : 'org.testcontainers:junit-jupiter'
 }
