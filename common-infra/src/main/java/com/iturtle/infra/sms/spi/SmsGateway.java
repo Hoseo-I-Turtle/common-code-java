@@ -1,6 +1,8 @@
 package com.iturtle.infra.sms.spi;
 
+import com.iturtle.core.strategy.Strategy;
 import com.iturtle.infra.sms.SmsMessage;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSendResult;
 
 /**
@@ -9,12 +11,20 @@ import com.iturtle.infra.sms.SmsSendResult;
  * 업체의 SDK · 인증 · 오류 코드는 구현체 안에서 끝낸다. 밖으로 나오는 것은 {@link SmsSendResult} 뿐이라
  * 업체를 바꿔도 부르는 쪽 코드는 그대로다. 구현체는 {@code com.iturtle.infra.sms.<업체>} 아래에 둔다.
  */
-public interface SmsGateway {
+public interface SmsGateway extends Strategy<SmsProvider> {
 
     /**
-     * 설정(iturtle.infra.sms.routes)과 결과에 쓰는 이름. 소문자 영숫자(예: {@code aligo}, {@code test}). 한 번 정하면 바꾸지 않는다.
+     * 이 구현이 맡은 업체. 설정(iturtle.infra.sms.routes)과 결과에 쓰고, 업체마다 하나만 등록된다.
      */
-    String id();
+    SmsProvider provider();
+
+    /**
+     * 업체로 찾는다({@code StrategyRegistry}).
+     */
+    @Override
+    default SmsProvider key() {
+        return provider();
+    }
 
     /**
      * 이 업체가 보낼 수 있는 곳. 라우터가 후보를 거를 때 쓴다.

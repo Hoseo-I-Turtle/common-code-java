@@ -2,6 +2,7 @@ package com.iturtle.infra.sms.aligo;
 
 import com.iturtle.infra.sms.SmsFailureReason;
 import com.iturtle.infra.sms.SmsMessage;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSendResult;
 import com.iturtle.infra.sms.phone.PhoneNumber;
 import com.iturtle.infra.sms.spi.SmsCapabilities;
@@ -30,8 +31,6 @@ import org.springframework.web.client.RestClientResponseException;
  * {@code PROVIDER_REJECTED} 다. 응답을 읽지 못한 타임아웃은 받았는지 알 수 없어 {@code UNKNOWN} 이다.
  */
 public class AligoSmsGateway implements SmsGateway {
-
-    public static final String ID = "aligo";
 
     private static final Logger log = LoggerFactory.getLogger(AligoSmsGateway.class);
 
@@ -65,8 +64,8 @@ public class AligoSmsGateway implements SmsGateway {
     }
 
     @Override
-    public String id() {
-        return ID;
+    public SmsProvider provider() {
+        return SmsProvider.ALIGO;
     }
 
     @Override
@@ -146,13 +145,13 @@ public class AligoSmsGateway implements SmsGateway {
         String msgId = String.valueOf(response.get("msg_id"));
         log.info("[문자:aligo] 접수됐다. {} msgId={}, testMode={}", message, msgId, properties.testMode());
 
-        return SmsSendResult.accepted(ID, msgId);
+        return SmsSendResult.accepted(SmsProvider.ALIGO, msgId);
     }
 
     private SmsSendResult failed(SmsFailureReason reason, String detail, SmsMessage message) {
         log.warn("[문자:aligo] 접수되지 않았다. {} reason={}, {}", message, reason, detail);
 
-        return SmsSendResult.failed(ID, reason);
+        return SmsSendResult.failed(SmsProvider.ALIGO, reason);
     }
 
     private static SmsFailureReason httpReason(int status) {

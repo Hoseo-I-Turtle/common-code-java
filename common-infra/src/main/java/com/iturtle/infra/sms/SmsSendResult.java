@@ -5,19 +5,17 @@ import lombok.Builder;
  * 발송 결과. 어느 업체의 타입도 담지 않는다 — 업체가 바뀌어도 부르는 쪽 코드는 그대로다.
  *
  * @param outcome           접수 · 실패 · 건너뜀
- * @param gatewayId         처리한 업체의 이름({@code SmsGateway#id()}). 업체까지 가지 못했으면 {@value #NO_GATEWAY}
+ * @param provider          처리한 업체. 업체까지 가지 못했으면 null
  * @param providerMessageId 업체가 준 메시지 번호. 접수됐을 때만 있다
  * @param reason            접수되지 않았을 때의 사유
  */
 @Builder
 public record SmsSendResult(
         Outcome outcome,
-        String gatewayId,
+        SmsProvider provider,
         String providerMessageId,
         SmsFailureReason reason
 ) {
-
-    public static final String NO_GATEWAY = "none";
 
     public enum Outcome {
 
@@ -37,19 +35,19 @@ public record SmsSendResult(
         SKIPPED
     }
 
-    public static SmsSendResult accepted(String gatewayId, String providerMessageId) {
+    public static SmsSendResult accepted(SmsProvider provider, String providerMessageId) {
         return SmsSendResult.builder()
                 .outcome(Outcome.ACCEPTED)
-                .gatewayId(gatewayId)
+                .provider(provider)
                 .providerMessageId(providerMessageId)
                 .reason(null)
                 .build();
     }
 
-    public static SmsSendResult failed(String gatewayId, SmsFailureReason reason) {
+    public static SmsSendResult failed(SmsProvider provider, SmsFailureReason reason) {
         return SmsSendResult.builder()
                 .outcome(Outcome.FAILED)
-                .gatewayId(gatewayId)
+                .provider(provider)
                 .providerMessageId(null)
                 .reason(reason)
                 .build();
@@ -58,7 +56,7 @@ public record SmsSendResult(
     public static SmsSendResult skipped(SmsFailureReason reason) {
         return SmsSendResult.builder()
                 .outcome(Outcome.SKIPPED)
-                .gatewayId(NO_GATEWAY)
+                .provider(null)
                 .providerMessageId(null)
                 .reason(reason)
                 .build();

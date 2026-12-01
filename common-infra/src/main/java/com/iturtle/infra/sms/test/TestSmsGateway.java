@@ -2,6 +2,7 @@ package com.iturtle.infra.sms.test;
 
 import com.iturtle.infra.sms.SmsFailureReason;
 import com.iturtle.infra.sms.SmsMessage;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSendResult;
 import com.iturtle.infra.sms.spi.SmsCapabilities;
 import com.iturtle.infra.sms.spi.SmsGateway;
@@ -21,8 +22,6 @@ import org.slf4j.LoggerFactory;
  */
 public class TestSmsGateway implements SmsGateway {
 
-    public static final String ID = "test";
-
     private static final Logger log = LoggerFactory.getLogger(TestSmsGateway.class);
 
     private final SmsCapabilities capabilities;
@@ -38,8 +37,8 @@ public class TestSmsGateway implements SmsGateway {
     }
 
     @Override
-    public String id() {
-        return ID;
+    public SmsProvider provider() {
+        return SmsProvider.TEST;
     }
 
     @Override
@@ -54,13 +53,13 @@ public class TestSmsGateway implements SmsGateway {
         if (failure != null) {
             log.info("[문자:test] 실패시킨다. {} reason={}", message, failure);
 
-            return SmsSendResult.failed(ID, failure);
+            return SmsSendResult.failed(SmsProvider.TEST, failure);
         }
 
         sent.add(message);
         log.info("[문자:test] 실제로 보내지 않고 받은 것으로 처리한다. {}", message);
 
-        return SmsSendResult.accepted(ID, "test-" + UUID.randomUUID());
+        return SmsSendResult.accepted(SmsProvider.TEST, "test-" + UUID.randomUUID());
     }
 
     /**

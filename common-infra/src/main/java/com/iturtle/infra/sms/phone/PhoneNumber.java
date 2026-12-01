@@ -1,6 +1,8 @@
 package com.iturtle.infra.sms.phone;
 
+import com.iturtle.core.util.MaskingUtils;
 import lombok.Builder;
+
 /**
  * 국제 표준(E.164) 형식으로 정규화한 전화번호. 국가가 판별돼 있어 어느 업체로 보낼지 고르는 데 쓴다.
  *
@@ -11,22 +13,11 @@ import lombok.Builder;
 @Builder
 public record PhoneNumber(String e164, String regionCode, int callingCode) {
 
-    private static final String MASK = "****";
-    private static final int VISIBLE_HEAD = 3;
-    private static final int VISIBLE_TAIL = 4;
-
     /**
-     * 앞 세 글자와 끝 네 자리만 남긴다. 예: {@code +82****5678}
+     * 끝 네 자리만 남긴다. 예: {@code +********5678}
      */
     public String masked() {
-        if (e164.length() <= VISIBLE_HEAD + VISIBLE_TAIL) {
-            return MASK;
-        }
-
-        String head = e164.substring(0, VISIBLE_HEAD);
-        String tail = e164.substring(e164.length() - VISIBLE_TAIL);
-
-        return head + MASK + tail;
+        return MaskingUtils.phone(e164);
     }
 
     /**

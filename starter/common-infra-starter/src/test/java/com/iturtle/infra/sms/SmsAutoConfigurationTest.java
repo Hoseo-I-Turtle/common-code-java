@@ -63,7 +63,7 @@ class SmsAutoConfigurationTest {
                     SmsSendResult result = context.getBean(SmsSender.class).send(message);
 
                     assertThat(result.isAccepted()).isTrue();
-                    assertThat(result.gatewayId()).isEqualTo(TestSmsGateway.ID);
+                    assertThat(result.provider()).isEqualTo(SmsProvider.TEST);
                     assertThat(context.getBean(TestSmsGateway.class).sent()).containsExactly(message);
                 });
     }
@@ -87,7 +87,7 @@ class SmsAutoConfigurationTest {
 
     @Test
     void serviceBeanUsed() {
-        SmsSender custom = msg -> SmsSendResult.accepted("custom", "1");
+        SmsSender custom = msg -> SmsSendResult.accepted(SmsProvider.TEST, "1");
         runner.withBean(SmsSender.class, () -> custom)
                 .withPropertyValues("iturtle.infra.sms.enabled=true")
                 .run(context -> assertThat(context).getBean(SmsSender.class).isSameAs(custom));

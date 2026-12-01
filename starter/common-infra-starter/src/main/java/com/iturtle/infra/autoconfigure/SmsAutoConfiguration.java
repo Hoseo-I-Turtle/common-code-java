@@ -1,14 +1,15 @@
 package com.iturtle.infra.autoconfigure;
 
 import com.iturtle.infra.sms.SmsProperties;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSender;
 import com.iturtle.infra.sms.aligo.AligoSmsGateway;
 import com.iturtle.infra.sms.aligo.AligoSmsProperties;
 import com.iturtle.infra.sms.core.DisabledSmsSender;
 import com.iturtle.infra.sms.core.RoutingSmsSender;
-import com.iturtle.infra.sms.core.SmsGatewayRegistry;
 import com.iturtle.infra.sms.spi.SmsGateway;
 import com.iturtle.infra.sms.test.TestSmsGateway;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -57,15 +58,15 @@ public class SmsAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         SmsSender smsSender(SmsProperties properties, ObjectProvider<SmsGateway> gateways) {
-            SmsGatewayRegistry registry = new SmsGatewayRegistry(gateways.orderedStream().toList());
+            List<SmsGateway> registered = gateways.orderedStream().toList();
 
             if (properties.isTestBean()) {
                 log.warn("[문자] iturtle.infra.sms.test-bean=true — 실제 문자는 나가지 않고 로그만 남는다.");
 
-                return new RoutingSmsSender(properties.routedOnlyTo(TestSmsGateway.ID), registry);
+                return new RoutingSmsSender(properties.routedOnlyTo(SmsProvider.TEST), registered);
             }
 
-            return new RoutingSmsSender(properties, registry);
+            return new RoutingSmsSender(properties, registered);
         }
 
         @Bean

@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -28,7 +29,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param testBean         true(기본)면 실제 업체 빈을 만들지 않고 테스트 업체로만 보낸다
  * @param allowedCountries 보내도 되는 국가. 비우면 KR
  * @param fallbackEnabled  앞 업체가 접수하지 않았음이 확실한 실패일 때 다음 업체로 넘길지
- * @param routes           국가 → 업체 이름 목록(앞이 우선). 키 {@value #DEFAULT_ROUTE} 는 규칙이 없는 국가에 쓴다
+ * @param routes           국가 → 업체 목록(앞이 우선). 키 {@value #DEFAULT_ROUTE} 는 규칙이 없는 국가에 쓴다
  */
 @ConfigurationProperties(prefix = "iturtle.infra.sms")
 public record SmsProperties(
@@ -36,7 +37,7 @@ public record SmsProperties(
         Boolean testBean,
         Set<String> allowedCountries,
         Boolean fallbackEnabled,
-        Map<String, List<String>> routes
+        Map<String, List<SmsProvider>> routes
 ) {
 
     public static final String DEFAULT_ROUTE = "DEFAULT";
@@ -57,17 +58,12 @@ public record SmsProperties(
                         .map(country -> country.strip().toUpperCase(Locale.ROOT))
                         .collect(Collectors.toUnmodifiableSet());
 
-        Map<String, List<String>> normalized = new LinkedHashMap<>();
+        Map<String, List<SmsProvider>> normalized = new LinkedHashMap<>();
 
         if (routes != null) {
-            routes.forEach((country, gatewayIds) -> normalized.put(
+            routes.forEach((country, providers) -> normalized.put(
                     country.strip().toUpperCase(Locale.ROOT),
-                    gatewayIds == null
-                            ? List.of()
-                            : gatewayIds.stream()
-                                    .map(id -> id.strip().toLowerCase(Locale.ROOT))
-                                    .filter(id -> !id.isEmpty())
-                                    .toList()));
+                    providers == null ? List.of() : providers.stream().filter(Objects::nonNull).toList()));
         }
 
         routes = Map.copyOf(normalized);
@@ -80,7 +76,7 @@ public record SmsProperties(
     /**
      * 모든 국가를 한 업체로만 보내는 설정. test-bean 일 때 routes 대신 쓴다.
      */
-    public SmsProperties routedOnlyTo(String gatewayId) {
-        return new SmsProperties(enabled, testBean, allowedCountries, false, Map.of(DEFAULT_ROUTE, List.of(gatewayId)));
+    public SmsProperties routedOnlyTo(SmsProvider provider) {
+        return new SmsProperties(enabled, testBean, allowedCountries, false, Map.of(DEFAULT_ROUTE, List.of(provider)));
     }
 }

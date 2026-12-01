@@ -10,8 +10,10 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.iturtle.core.exception.InvalidConfigurationException;
 import com.iturtle.infra.sms.SmsFailureReason;
 import com.iturtle.infra.sms.SmsMessage;
+import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSendResult;
 import com.iturtle.infra.sms.phone.PhoneNumberParser;
 import org.junit.jupiter.api.Test;
@@ -63,7 +65,7 @@ class AligoSmsGatewayTest {
         SmsSendResult result = gateway.send(message);
 
         assertThat(result.isAccepted()).isTrue();
-        assertThat(result.gatewayId()).isEqualTo("aligo");
+        assertThat(result.provider()).isEqualTo(SmsProvider.ALIGO);
         assertThat(result.providerMessageId()).isEqualTo("123456789");
         server.verify();
     }
@@ -121,7 +123,7 @@ class AligoSmsGatewayTest {
     @Test
     void missingKeyFailsAtStartup() {
         assertThatThrownBy(() -> new AligoSmsGateway(new AligoSmsProperties(true, "", "u", "02", false, null), builder))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidConfigurationException.class)
                 .hasMessageContaining("api-key");
     }
 }
