@@ -21,6 +21,13 @@ public record PhoneNumber(String e164, String regionCode, int callingCode) {
     }
 
     /**
+     * 국가번호를 빼고 앞에 0 을 붙인 국내 표기. 국내 업체(알리고 · 솔라피)가 받는 형식이다. 예: {@code 01012345678}
+     */
+    public String domestic() {
+        return "0" + e164.substring(("+" + callingCode).length());
+    }
+
+    /**
      * 로그에 이 객체를 찍어도 번호가 새지 않게 가린다.
      */
     @Override

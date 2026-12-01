@@ -12,6 +12,11 @@ public enum SmsProvider {
     ALIGO,
 
     /**
+     * 솔라피(api.solapi.com). 국내 번호만 보낸다. 개인 계정으로도 API 키를 받을 수 있다.
+     */
+    SOLAPI,
+
+    /**
      * 실제로 보내지 않고 로그만 남기는 테스트 업체(test-bean=true).
      */
     TEST

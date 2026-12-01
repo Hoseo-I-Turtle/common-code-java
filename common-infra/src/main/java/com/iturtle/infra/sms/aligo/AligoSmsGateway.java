@@ -4,7 +4,6 @@ import com.iturtle.infra.sms.SmsFailureReason;
 import com.iturtle.infra.sms.SmsMessage;
 import com.iturtle.infra.sms.SmsProvider;
 import com.iturtle.infra.sms.SmsSendResult;
-import com.iturtle.infra.sms.phone.PhoneNumber;
 import com.iturtle.infra.sms.spi.SmsCapabilities;
 import com.iturtle.infra.sms.spi.SmsGateway;
 import java.net.ConnectException;
@@ -101,7 +100,7 @@ public class AligoSmsGateway implements SmsGateway {
         form.add("key", properties.apiKey());
         form.add("user_id", properties.userId());
         form.add("sender", properties.sender());
-        form.add("receiver", domestic(message.to()));
+        form.add("receiver", message.to().domestic());
         form.add("msg", message.body());
         form.add("msg_type", message.body().getBytes(CARRIER_CHARSET).length > SMS_MAX_BYTES ? "LMS" : "SMS");
 
@@ -110,15 +109,6 @@ public class AligoSmsGateway implements SmsGateway {
         }
 
         return form;
-    }
-
-    /**
-     * 알리고는 국내 번호 형식만 받는다. +821012345678 → 01012345678
-     */
-    static String domestic(PhoneNumber to) {
-        String countryPrefix = "+" + to.callingCode();
-
-        return "0" + to.e164().substring(countryPrefix.length());
     }
 
     private SmsSendResult toResult(String response, SmsMessage message) {

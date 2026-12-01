@@ -107,10 +107,11 @@
   | `enabled=true`, `test-bean=true`(기본) | `TestSmsGateway` 로만 보낸다. 로그(가린 번호 · 본문 길이)만 남기고 받은 것으로 처리한다. 실제 업체 빈은 만들지 않고 `routes` 는 무시한다 |
   | `enabled=true`, `test-bean=false` | `providers.<업체>.enabled=true` 인 업체를 `routes` 대로 보낸다. `routes` 에 적은 업체가 없으면 기동에 실패한다 |
 
-- 서비스가 추가할 것: 번호 해석 `com.googlecode.libphonenumber:libphonenumber`, 알리고는 `spring-web`(RestClient). 설정 예시는 `SmsProperties` / `AligoSmsProperties` javadoc.
+- 서비스가 추가할 것: 번호 해석 `com.googlecode.libphonenumber:libphonenumber`, 업체 호출은 `spring-web`(RestClient), 솔라피는 RestClient 의 Jackson 변환기(웹 서비스면 있다). 설정 예시는 `SmsProperties` / `AligoSmsProperties` javadoc.
 - `SmsSender.send` 는 예외를 던지지 않고 결과(`SmsSendResult`)로 돌려준다. 접수(`ACCEPTED`)는 업체가 받았다는 뜻이지 휴대폰에 닿았다는 뜻이 아니다.
 - 업체 전환(`fallback-enabled`)은 앞 업체가 받지 않았음이 확실한 실패(`SmsFailureReason.isFallbackSafe`)일 때만 한다. 타임아웃처럼 받았는지 모르는 실패는 넘기지 않는다 — 같은 문자가 두 번 간다.
 - 알리고(`aligo`): 국내 번호만 보낸다. 알리고에 등록한 서버 IP · 발신번호에서만 받는다. 실패도 HTTP 200 에 음수 `result_code` 로 와서 `PROVIDER_REJECTED` 로 바꾼다. 본문이 EUC-KR 90바이트를 넘으면 LMS 로 보낸다. `test-mode=true` 면 알리고가 과금 · 실제 발송만 빼고 처리한다(`testmode_yn=Y`).
+- 솔라피(`solapi`): 국내 번호만 보낸다. 개인 계정으로도 API 키를 받을 수 있고 발신번호는 솔라피 콘솔에 등록한다. `POST /messages/v4/send-many/fast` 에 HMAC-SHA256 서명 헤더로 보낸다. 4xx(`errorCode`) · `failedMessageList` 는 `PROVIDER_REJECTED`. 단문 · 장문은 솔라피가 고른다. 설정은 `SolapiSmsProperties` javadoc.
 - 업체는 `SmsProvider` enum 으로 정한다(설정에는 소문자 `aligo` 로 적어도 된다). 새 업체는 `SmsProvider` 에 더하고 `SmsGateway` 를 구현해 `com.iturtle.infra.sms.<업체>` 에 두고, 자동 설정의 `RealProviders` 안에 `providers.<업체>.enabled` 조건으로 등록한다.
 
 ## 테스트
@@ -181,7 +182,7 @@
 | 클래스 | 책임 |
 |---|---|
 | `SmsSender` | 문자 한 통 보내기 (포트). 예외 없이 결과를 돌려준다 |
-| `SmsProvider` | 업체 종류 (`ALIGO`, `TEST`). 라우팅 · 결과 · `StrategyRegistry` 키 |
+| `SmsProvider` | 업체 종류 (`ALIGO`, `SOLAPI`, `TEST`). 라우팅 · 결과 · `StrategyRegistry` 키 |
 | `SmsMessage` / `SmsSendResult` / `SmsFailureReason` | 보낼 문자, 결과, 업체와 무관한 실패 사유(`retryable`, `fallbackSafe`) |
 | `SmsProperties` | `iturtle.infra.sms.*` (enabled, test-bean, allowed-countries, fallback-enabled, routes) |
 | `phone.PhoneNumberParser` / `phone.PhoneNumber` | 번호를 E.164 로 정규화하고 국가를 판별. 로그에는 가린 번호만 나온다 |
@@ -189,6 +190,7 @@
 | `core.RoutingSmsSender` / `core.DisabledSmsSender` | 국가별 업체 선택 · 전환 / 꺼져 있을 때 |
 | `test.TestSmsGateway` | 로그만 남기는 테스트 업체 (`test-bean=true`). 보낸 것을 `sent()` 로 확인하고 `failNextWith` 로 실패시킬 수 있다 |
 | `aligo.AligoSmsGateway` / `aligo.AligoSmsProperties` | 알리고 단건 발송 / `iturtle.infra.sms.providers.aligo.*` |
+| `solapi.SolapiSmsGateway` / `solapi.SolapiSmsProperties` | 솔라피 단건 발송 / `iturtle.infra.sms.providers.solapi.*` |
 
 ### `com.iturtle.infra.autoconfigure` (`common-infra-starter` 에 있음)
 
@@ -200,4 +202,4 @@
 | `StoragePropertiesChecks` | 필수 설정 / 클라이언트 설정 충돌 검사 |
 | `RedisStoreAutoConfiguration` | spring-data-redis 가 있고 `StringRedisTemplate` 빈이 있으며 `iturtle.infra.redis.enabled=true` 일 때 `RedisStore` 등록 (Boot 의 Redis 자동 설정 다음. Boot 3 `RedisAutoConfiguration`, Boot 4 `DataRedisAutoConfiguration`) |
 | `SqsMessageQueueAutoConfiguration` | Spring Cloud AWS SQS 가 있고 `type=sqs` 일 때 리스너 팩토리 / 발행 / DLQ 읽기 / `MessageQueues`(큐 존재 확인) 등록 (Spring Cloud AWS `SqsAutoConfiguration` 다음) |
-| `SmsAutoConfiguration` | `SmsSender` 등록. `enabled=false`(기본)면 `DisabledSmsSender`, `test-bean=true` 면 `TestSmsGateway` 만, `false` 면 켠 실제 업체(알리고는 RestClient 가 있을 때)를 등록 |
+| `SmsAutoConfiguration` | `SmsSender` 등록. `enabled=false`(기본)면 `DisabledSmsSender`, `test-bean=true` 면 `TestSmsGateway` 만, `false` 면 켠 실제 업체(알리고 · 솔라피, RestClient 가 있을 때)를 등록 |

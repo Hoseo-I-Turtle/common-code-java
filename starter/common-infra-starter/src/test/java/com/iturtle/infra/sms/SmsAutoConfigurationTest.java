@@ -7,6 +7,7 @@ import com.iturtle.infra.sms.aligo.AligoSmsGateway;
 import com.iturtle.infra.sms.core.DisabledSmsSender;
 import com.iturtle.infra.sms.core.RoutingSmsSender;
 import com.iturtle.infra.sms.phone.PhoneNumber;
+import com.iturtle.infra.sms.solapi.SolapiSmsGateway;
 import com.iturtle.infra.sms.test.TestSmsGateway;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -75,6 +76,20 @@ class SmsAutoConfigurationTest {
                 .run(context -> {
                     assertThat(context).hasSingleBean(AligoSmsGateway.class);
                     assertThat(context).doesNotHaveBean(TestSmsGateway.class);
+                });
+    }
+
+    @Test
+    void solapiWhenEnabled() {
+        runner.withPropertyValues("iturtle.infra.sms.enabled=true", "iturtle.infra.sms.test-bean=false",
+                        "iturtle.infra.sms.providers.solapi.enabled=true",
+                        "iturtle.infra.sms.providers.solapi.api-key=k",
+                        "iturtle.infra.sms.providers.solapi.api-secret=s",
+                        "iturtle.infra.sms.providers.solapi.sender=0215880000",
+                        "iturtle.infra.sms.routes.default=solapi")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(SolapiSmsGateway.class);
+                    assertThat(context).doesNotHaveBean(AligoSmsGateway.class);
                 });
     }
 

@@ -6,6 +6,8 @@ import com.iturtle.infra.sms.SmsSender;
 import com.iturtle.infra.sms.aligo.AligoSmsGateway;
 import com.iturtle.infra.sms.aligo.AligoSmsProperties;
 import com.iturtle.infra.sms.core.DisabledSmsSender;
+import com.iturtle.infra.sms.solapi.SolapiSmsGateway;
+import com.iturtle.infra.sms.solapi.SolapiSmsProperties;
 import com.iturtle.infra.sms.core.RoutingSmsSender;
 import com.iturtle.infra.sms.spi.SmsGateway;
 import com.iturtle.infra.sms.test.TestSmsGateway;
@@ -92,6 +94,22 @@ public class SmsAutoConfiguration {
                 @ConditionalOnMissingBean
                 AligoSmsGateway aligoSmsGateway(AligoSmsProperties properties) {
                     return new AligoSmsGateway(properties);
+                }
+            }
+
+            /**
+             * 요청 · 응답이 JSON 이라 RestClient 에 Jackson 변환기가 있어야 한다(웹 서비스면 있다).
+             */
+            @Configuration(proxyBeanMethods = false)
+            @ConditionalOnClass(name = "org.springframework.web.client.RestClient")
+            @ConditionalOnProperty(prefix = PREFIX + ".providers.solapi", name = "enabled", havingValue = "true")
+            @EnableConfigurationProperties(SolapiSmsProperties.class)
+            static class Solapi {
+
+                @Bean
+                @ConditionalOnMissingBean
+                SolapiSmsGateway solapiSmsGateway(SolapiSmsProperties properties) {
+                    return new SolapiSmsGateway(properties);
                 }
             }
         }
