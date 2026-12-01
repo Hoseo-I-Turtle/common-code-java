@@ -2,3 +2,4 @@ com.iturtle.infra.autoconfigure.S3StorageAutoConfiguration
 com.iturtle.infra.autoconfigure.MinioStorageAutoConfiguration
 com.iturtle.infra.autoconfigure.RedisStoreAutoConfiguration
 com.iturtle.infra.autoconfigure.SqsMessageQueueAutoConfiguration
+com.iturtle.infra.autoconfigure.SmsAutoConfiguration
