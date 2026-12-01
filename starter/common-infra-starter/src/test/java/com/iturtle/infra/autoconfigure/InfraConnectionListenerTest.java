@@ -20,6 +20,8 @@ class InfraConnectionListenerTest {
                 "iturtle.infra.redis.enabled", "true",
                 "iturtle.infra.redis.host", "redis.local",
                 "iturtle.infra.redis.password", "pw",
+                "iturtle.infra.redis.timeout", "2s",
+                "iturtle.infra.redis.connect-timeout", "3s",
                 "spring.data.redis.host", "service-wins"));
 
         InfraConnectionListener.apply(environment);
@@ -29,6 +31,8 @@ class InfraConnectionListenerTest {
         assertEquals("fail", environment.getProperty("spring.cloud.aws.sqs.queue-not-found-strategy"));
         assertEquals("service-wins", environment.getProperty("spring.data.redis.host"));
         assertEquals("pw", environment.getProperty("spring.data.redis.password"));
+        assertEquals("2s", environment.getProperty("spring.data.redis.timeout"));
+        assertEquals("3s", environment.getProperty("spring.data.redis.connect-timeout"));
     }
 
     @Test

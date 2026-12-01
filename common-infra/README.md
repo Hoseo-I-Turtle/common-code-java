@@ -60,8 +60,8 @@
 ### Redis
 
 - 연결과 `StringRedisTemplate` 은 Spring Boot(`spring-boot-starter-data-redis`, `spring.data.redis.*`)가 만든다. 이 모듈은 연결을 만들지 않는다.
-- 연결 값은 `iturtle.infra.redis.host` / `port` / `password` 에 적으면 `spring.data.redis.*` 로 넘겨준다(`InfraConnectionListener`).
-  비운 값은 넘기지 않고(Boot 기본 localhost:6379), 서비스가 `spring.data.redis.*` 에 직접 적은 값이 이긴다. 타임아웃 같은 상세 설정은 `spring.data.redis.*` 에 적는다.
+- 연결 값은 `iturtle.infra.redis.host` / `port` / `password` / `timeout` / `connect-timeout` 에 적으면 `spring.data.redis.*` 로 넘겨준다(`InfraConnectionListener`).
+  비운 값은 넘기지 않고(Boot 기본 localhost:6379), 서비스가 `spring.data.redis.*` 에 직접 적은 값이 이긴다. 그 밖의 상세 설정(풀 등)은 `spring.data.redis.*` 에 적는다.
   값은 설정을 다 읽은 순간에 한 번 옮기므로, 시험의 `@DynamicPropertySource` 처럼 그 뒤에 넣는 값은 `spring.data.redis.*` 로 넣는다
   (`iturtle.infra.redis.*` 로 넣으면 조용히 localhost 로 붙는다).
 - `iturtle.infra.redis.enabled=true` 이고 `StringRedisTemplate` 빈이 있으면 `RedisStore` 가 등록된다.
