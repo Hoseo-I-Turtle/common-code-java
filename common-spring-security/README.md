@@ -1,6 +1,6 @@
 # common-spring-security
 
-스택과 무관한 Security 공통 코드 (JWT 발급·검증, AES-GCM 암복호화). `common-spring-core` 를 포함한다.
+스택과 무관한 Security 공통 코드 (JWT 발급 / 검증). `common-spring-core` 를 포함한다.
 서비스는 보통 이 모듈 대신 스택 모듈(`common-spring-security-webmvc`)을 추가한다.
 
 ## 규칙
@@ -41,25 +41,8 @@
 | `InvalidJwtException` | 토큰 검증 실패 예외 |
 | `TokenBlacklistService` | 토큰 무효화 저장소 인터페이스 (서비스가 구현) |
 
-### `com.iturtle.spring.security.crypto`
-
-`common-security-webmvc-starter`에서 AES-GCM을 사용하려면 용도별 키를 설정한다.
-
-```yaml
-iturtle:
-  security:
-    crypto:
-      enabled: true
-      keys:
-        verification:
-          key: ${VERIFICATION_CRYPTO_KEY}
-          key-version: 1
-```
-
-키는 32바이트를 Base64로 인코딩한 값이다. `AesGcmProviders`를 주입받아 `get("verification")`으로 해당 용도의 `AesGcmProvider`를 꺼낸다. 암호문과 함께 `keyVersion()`을 저장하고, 복호화할 때 `decrypt(ciphertext, keyVersion)`에 넘긴다.
-
 ### `com.iturtle.spring.security.autoconfigure` (`common-security-webmvc-starter` 에 있음)
 
 | 클래스 | 책임 |
 |---|---|
-| `CommonSecurityAutoConfiguration` | 각 기능을 활성화하면 `JwtProviders` 또는 `AesGcmProviders`를 등록한다 |
+| `CommonSecurityAutoConfiguration` | JWT 가 켜져 있으면 `JwtProviders` 를 등록한다 |

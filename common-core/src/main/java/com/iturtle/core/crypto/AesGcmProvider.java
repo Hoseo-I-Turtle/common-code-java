@@ -1,7 +1,4 @@
-package com.iturtle.spring.security.crypto;
-
-import com.iturtle.core.crypto.AesGcmCipher;
-import java.util.Base64;
+package com.iturtle.core.crypto;
 
 /** 한 용도의 AES-GCM 암복호화와 키 버전을 제공한다. */
 public final class AesGcmProvider {
@@ -9,11 +6,11 @@ public final class AesGcmProvider {
     private final AesGcmCipher cipher;
     private final int keyVersion;
 
-    AesGcmProvider(String encodedKey, int keyVersion) {
+    public AesGcmProvider(byte[] key, int keyVersion) {
         if (keyVersion < 1) {
             throw new IllegalArgumentException("AES-GCM 키 버전은 1 이상이어야 합니다.");
         }
-        this.cipher = new AesGcmCipher(Base64.getDecoder().decode(encodedKey));
+        this.cipher = new AesGcmCipher(key);
         this.keyVersion = keyVersion;
     }
 

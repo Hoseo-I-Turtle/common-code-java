@@ -27,3 +27,19 @@
 | 클래스 | 책임 |
 |---|---|
 | `@Facade` | 유스케이스 흐름을 조합하는 구현 클래스를 Spring 컴포넌트 스캔에 등록한다. 선택적으로 빈 이름을 지정할 수 있다. 트랜잭션 경계는 사용 서비스가 선언한다. |
+
+### `com.iturtle.spring.core.crypto`
+
+Spring Boot 서비스는 용도별 AES-GCM 키를 설정해 `AesGcmProviders`를 주입받는다.
+
+```yaml
+iturtle:
+  crypto:
+    enabled: true
+    keys:
+      verification:
+        key: ${VERIFICATION_CRYPTO_KEY}
+        key-version: 1
+```
+
+키는 32바이트를 Base64로 인코딩한 값이다. `get("verification")`으로 해당 키를 선택한다. 암호문과 함께 `keyVersion()`을 저장하고 복호화할 때 `decrypt(ciphertext, keyVersion)`에 넘긴다.

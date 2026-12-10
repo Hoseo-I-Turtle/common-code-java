@@ -1,4 +1,4 @@
-package com.iturtle.spring.security.crypto;
+package com.iturtle.spring.core.crypto;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /** 이름별 AES-256-GCM 키와 키 버전을 설정한다. */
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "iturtle.security.crypto")
+@ConfigurationProperties(prefix = "iturtle.crypto")
 public class AesGcmProperties {
 
     private boolean enabled;

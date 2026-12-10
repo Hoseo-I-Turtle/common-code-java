@@ -1,9 +1,6 @@
-package com.iturtle.integration.security;
+package com.iturtle.spring.core.crypto;
 
-import com.iturtle.core.exception.InvalidConfigurationException;
-import com.iturtle.spring.security.autoconfigure.CommonSecurityAutoConfiguration;
-import com.iturtle.spring.security.crypto.AesGcmProviders;
-import com.iturtle.spring.security.jwt.JwtProviders;
+import com.iturtle.core.crypto.AesGcmProviders;
 import java.util.Arrays;
 import java.util.Base64;
 import org.junit.jupiter.api.Test;
@@ -16,17 +13,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class AesGcmAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(CommonSecurityAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(AesGcmAutoConfiguration.class));
 
     @Test
-    void registersNamedProvidersIndependentlyOfJwt() {
+    void registersNamedProviders() {
         runner.withPropertyValues(
-                        "iturtle.security.crypto.enabled=true",
-                        "iturtle.security.crypto.keys.verification.key=" + base64Key((byte) 7),
-                        "iturtle.security.crypto.keys.verification.key-version=2",
-                        "iturtle.security.crypto.keys.provision.key=" + base64Key((byte) 13))
+                        "iturtle.crypto.enabled=true",
+                        "iturtle.crypto.keys.verification.key=" + base64Key((byte) 7),
+                        "iturtle.crypto.keys.verification.key-version=2",
+                        "iturtle.crypto.keys.provision.key=" + base64Key((byte) 13))
                 .run(context -> {
-                    assertThat(context).hasSingleBean(AesGcmProviders.class).doesNotHaveBean(JwtProviders.class);
+                    assertThat(context).hasSingleBean(AesGcmProviders.class);
                     var providers = context.getBean(AesGcmProviders.class);
                     var verification = providers.get("verification");
                     var provision = providers.get("provision");
@@ -37,7 +34,7 @@ class AesGcmAutoConfigurationTest {
                     assertThat(verification.decrypt(ciphertext, 2)).isEqualTo("123456");
                     assertThatThrownBy(() -> verification.decrypt(ciphertext, 1)).isInstanceOf(IllegalStateException.class);
                     assertThatThrownBy(() -> provision.decrypt(ciphertext, 1)).isInstanceOf(IllegalStateException.class);
-                    assertThatThrownBy(() -> providers.get("other")).isInstanceOf(InvalidConfigurationException.class);
+                    assertThatThrownBy(() -> providers.get("other")).isInstanceOf(IllegalArgumentException.class);
                 });
     }
 
@@ -48,9 +45,9 @@ class AesGcmAutoConfigurationTest {
 
     @Test
     void rejectsAnInvalidConfiguredKey() {
-        runner.withPropertyValues("iturtle.security.crypto.enabled=true", "iturtle.security.crypto.keys.provision.key=AA==")
+        runner.withPropertyValues("iturtle.crypto.enabled=true", "iturtle.crypto.keys.provision.key=AA==")
                 .run(context -> assertThat(context).getFailure().hasRootCauseInstanceOf(IllegalArgumentException.class)
-                        .hasStackTraceContaining("iturtle.security.crypto.keys.provision"));
+                        .hasStackTraceContaining("iturtle.crypto.keys.provision"));
     }
 
     private static String base64Key(byte value) {
