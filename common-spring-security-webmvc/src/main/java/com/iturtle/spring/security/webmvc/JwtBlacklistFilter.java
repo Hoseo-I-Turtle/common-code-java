@@ -3,7 +3,6 @@ package com.iturtle.spring.security.webmvc;
 import com.iturtle.spring.security.jwt.InvalidJwtException;
 import com.iturtle.spring.security.jwt.JwtErrorCode;
 import com.iturtle.spring.security.jwt.JwtProvider;
-import com.iturtle.spring.security.jwt.TokenBlacklist;
 import com.iturtle.spring.security.jwt.TokenBlacklistService;
 import com.nimbusds.jwt.JWTClaimsSet;
 import jakarta.servlet.FilterChain;
@@ -15,7 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Authorization: Bearer 토큰이 TokenBlacklistService 에서 폐기되었으면 401 J003 으로 응답한다.
+ * Authorization: Bearer 토큰이 TokenBlacklistService 에서 무효화되었으면 401 J003 으로 응답한다.
  * <ul>
  *     <li>토큰 없음 / 토큰이 잘못됨: 판단하지 않고 통과한다. 응답은 JwtAuthenticationFilter 가 한다</li>
  *     <li>무효화된 토큰: 즉시 401 J003</li>
@@ -37,17 +36,10 @@ public class JwtBlacklistFilter extends OncePerRequestFilter {
     private final TokenBlacklistService tokenBlacklistService;
     private final SecurityErrorResponseWriter writer;
 
-    public JwtBlacklistFilter(JwtProvider jwtProvider, TokenBlacklistService tokenBlacklistService,
-                              SecurityErrorResponseWriter writer) {
+    public JwtBlacklistFilter(JwtProvider jwtProvider, TokenBlacklistService tokenBlacklistService, SecurityErrorResponseWriter writer) {
         this.jwtProvider = jwtProvider;
         this.tokenBlacklistService = tokenBlacklistService;
         this.writer = writer;
-    }
-
-    /** @deprecated {@link TokenBlacklistService}를 받는 생성자를 사용한다. */
-    @Deprecated
-    public JwtBlacklistFilter(JwtProvider jwtProvider, TokenBlacklist tokenBlacklist, SecurityErrorResponseWriter writer) {
-        this(jwtProvider, (TokenBlacklistService) tokenBlacklist, writer);
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.iturtle.core.exception.ErrorCode;
 import com.iturtle.spring.security.jwt.JwtErrorCode;
 import com.iturtle.spring.security.jwt.JwtProvider;
 import com.iturtle.spring.security.jwt.JwtProviders;
-import com.iturtle.spring.security.jwt.TokenBlacklist;
+import com.iturtle.spring.security.jwt.TokenBlacklistService;
 import com.iturtle.spring.security.webmvc.JwtAuthenticationFilter;
 import com.iturtle.spring.security.webmvc.JwtBlacklistFilter;
 import com.iturtle.spring.security.webmvc.SecurityErrorResponseWriter;
@@ -69,7 +69,7 @@ class SecurityIntegrationTest {
     private JwtProviders jwtProviders;
 
     @Autowired
-    private TokenBlacklist tokenBlacklist;
+    private TokenBlacklistService tokenBlacklistService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -107,7 +107,7 @@ class SecurityIntegrationTest {
     @Test
     void revokedTokenIs401J003() throws Exception {
         String token = accessToken("user");
-        tokenBlacklist.revoke(jwtProviders.get("access").parse(token));
+        tokenBlacklistService.revoke(jwtProviders.get("access").parse(token));
 
         assertError(get("/me", token), 401, JwtErrorCode.REVOKED_TOKEN);
     }
@@ -157,7 +157,7 @@ class SecurityIntegrationTest {
         SecurityFilterChain securityFilterChain(HttpSecurity http, JwtProviders jwtProviders,
                                                 SecurityErrorResponseWriter writer,
                                                 UserDetailsService userDetailsService,
-                                                TokenBlacklist tokenBlacklist,
+                                                TokenBlacklistService tokenBlacklistService,
                                                 AuthenticationEntryPoint entryPoint,
                                                 AccessDeniedHandler accessDeniedHandler) throws Exception {
             JwtProvider access = jwtProviders.get("access");
@@ -174,7 +174,7 @@ class SecurityIntegrationTest {
                             .accessDeniedHandler(accessDeniedHandler))
                     .addFilterBefore(new JwtAuthenticationFilter(access, writer, userDetailsService),
                             UsernamePasswordAuthenticationFilter.class)
-                    .addFilterBefore(new JwtBlacklistFilter(access, tokenBlacklist, writer), JwtAuthenticationFilter.class)
+                    .addFilterBefore(new JwtBlacklistFilter(access, tokenBlacklistService, writer), JwtAuthenticationFilter.class)
                     .build();
         }
 
@@ -188,9 +188,9 @@ class SecurityIntegrationTest {
         }
 
         @Bean
-        TokenBlacklist tokenBlacklist() {
+        TokenBlacklistService tokenBlacklistService() {
             Set<String> revoked = ConcurrentHashMap.newKeySet();
-            return new TokenBlacklist() {
+            return new TokenBlacklistService() {
                 @Override
                 public void revoke(JWTClaimsSet claims) {
                     revoked.add(claims.getJWTID());

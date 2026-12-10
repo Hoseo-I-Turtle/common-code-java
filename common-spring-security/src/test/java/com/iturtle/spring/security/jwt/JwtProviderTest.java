@@ -51,8 +51,8 @@ class JwtProviderTest {
         JwtProvider provider = provider("access", hs256(), NOW);
         JWTClaimsSet claims = provider.parse(provider.createToken("user-1", Map.of(), Duration.ofMinutes(10)));
 
-        assertEquals(Duration.ofMinutes(7), TokenBlacklist.remainingLifetime(claims, fixed(NOW.plus(Duration.ofMinutes(3)))));
-        assertEquals(Duration.ZERO, TokenBlacklist.remainingLifetime(claims, fixed(NOW.plus(Duration.ofHours(1)))));
+        assertEquals(Duration.ofMinutes(7), TokenBlacklistService.remainingLifetime(claims, fixed(NOW.plus(Duration.ofMinutes(3)))));
+        assertEquals(Duration.ZERO, TokenBlacklistService.remainingLifetime(claims, fixed(NOW.plus(Duration.ofHours(1)))));
     }
 
     @Test

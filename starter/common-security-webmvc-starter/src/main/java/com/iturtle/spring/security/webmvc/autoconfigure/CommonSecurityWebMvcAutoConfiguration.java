@@ -27,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
  * SecurityFilterChain securityFilterChain(HttpSecurity http, JwtProviders jwtProviders,
  *                                         SecurityErrorResponseWriter writer,
  *                                         UserDetailsService userDetailsService,   // 서비스가 구현
- *                                         TokenBlacklistService tokenBlacklistService, // 서비스가 구현
+ *                                         TokenBlacklistService tokenBlacklistService,           // 서비스가 구현
  *                                         AuthenticationEntryPoint entryPoint,
  *                                         AccessDeniedHandler accessDeniedHandler) throws Exception {
  *     return http
@@ -41,7 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
  *                     .accessDeniedHandler(accessDeniedHandler))
  *             .addFilterBefore(new JwtAuthenticationFilter(jwtProviders.get("access"), writer, userDetailsService),
  *                     UsernamePasswordAuthenticationFilter.class)
- *             // 토큰 폐기가 필요하면 TokenBlacklistService를 구현하고 인증 필터 앞에 둔다
+ *             // 토큰 무효화(로그아웃)를 쓰면 TokenBlacklistService 를 구현하고 인증 필터 앞에 둔다
  *             .addFilterBefore(new JwtBlacklistFilter(jwtProviders.get("access"), tokenBlacklistService, writer),
  *                     JwtAuthenticationFilter.class)
  *             .build();

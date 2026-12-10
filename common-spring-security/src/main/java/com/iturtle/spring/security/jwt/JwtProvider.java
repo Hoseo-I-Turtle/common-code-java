@@ -100,7 +100,7 @@ public class JwtProvider {
         JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder();
         // 표준 클레임(sub, exp 등)을 claims 로 덮어쓰지 못하도록 나중에 넣는다
         claims.forEach(builder::claim);
-        builder.jwtID(IdGenerateUtils.getUuidV7().toString())   // 토큰 폐기에 사용하는 식별자
+        builder.jwtID(IdGenerateUtils.getUuidV7().toString())   // 토큰 무효화(TokenBlacklistService) 식별자
                 .subject(subject)
                 .issueTime(Date.from(now))
                 .expirationTime(Date.from(now.plus(expiration)));
