@@ -34,7 +34,7 @@ Spring Security 를 쓰는 MVC 서비스용 모듈. Security 오류(401 / 403)�
   (`addFilterBefore(blacklistFilter, JwtAuthenticationFilter.class)`). 무효화된 토큰으로 `UserDetailsService` 를 호출하지 않기 위해서다.
   - 다른 필터에 기대지 않도록 토큰을 직접 검증한 뒤 블랙리스트를 확인한다. 토큰이 없거나 잘못되었으면 판단하지 않고 넘긴다.
   - 무효화된 토큰이면 401 `J003`.
-  - 로그아웃은 `JwtAuthenticationFilter` 가 `Authentication` details 에 넣은 클레임(`JWTClaimsSet`)으로 `TokenBlacklist.revoke` 를 호출한다.
+  - 로그아웃은 `JwtAuthenticationFilter` 가 `Authentication` details 에 넣은 클레임(`JWTClaimsSet`)으로 `TokenBlacklistService.revoke` 를 호출한다.
 
 ## 패키지 / 클래스
 
@@ -47,7 +47,7 @@ Spring Security 를 쓰는 MVC 서비스용 모듈. Security 오류(401 / 403)�
 | `SecurityErrorResponseWriter` | 필터 단계 오류를 `ApiBaseResponse` JSON 으로 응답에 쓴다 (traceId 포함) |
 | `JsonBodyWriter` | JSON 쓰기 인터페이스. Boot 3 (Jackson 2) / Boot 4 (Jackson 3) 를 드러내지 않기 위해 둔다 |
 | `JwtAuthenticationFilter` | `Authorization: Bearer` 토큰을 지정한 토큰 종류로 검증하고, `sub` 로 조회한 `UserDetails` 를 SecurityContext 에 넣는다 |
-| `JwtBlacklistFilter` | `TokenBlacklist` 에서 무효화된 토큰이면 401 `J003` 으로 응답한다 |
+| `JwtBlacklistFilter` | `TokenBlacklistService` 에서 무효화된 토큰이면 401 `J003` 으로 응답한다 |
 | `BearerTokens` | `Authorization: Bearer` 헤더에서 토큰을 꺼낸다 (JWT 필터 공용, 패키지 내부) |
 | `CsrfCookieFilter` | 세션 · 쿠키 방식 서비스에서 CSRF 토큰을 요청마다 미리 만들어 `XSRF-TOKEN` 쿠키가 항상 내려가게 한다 (지연 생성 때문에 GET 만 한 화면의 다음 POST 가 403 이 되는 것을 막음). 빈으로 등록하지 않고 `CsrfFilter` 뒤에 직접 넣는다 |
 

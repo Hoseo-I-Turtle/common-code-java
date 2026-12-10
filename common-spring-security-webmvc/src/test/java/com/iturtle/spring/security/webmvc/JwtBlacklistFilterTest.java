@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iturtle.spring.security.jwt.JwtErrorCode;
 import com.iturtle.spring.security.jwt.JwtProperties;
 import com.iturtle.spring.security.jwt.JwtProvider;
-import com.iturtle.spring.security.jwt.TokenBlacklist;
+import com.iturtle.spring.security.jwt.TokenBlacklistService;
 import com.nimbusds.jwt.JWTClaimsSet;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
@@ -78,7 +78,7 @@ class JwtBlacklistFilterTest {
         return settings;
     }
 
-    private static class InMemoryBlacklist implements TokenBlacklist {
+    private static class InMemoryBlacklist implements TokenBlacklistService {
 
         private final Set<String> revoked = new HashSet<>();
 

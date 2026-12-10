@@ -21,8 +21,8 @@
 - 검증 실패는 `InvalidJwtException`(`BusinessException`)으로 던진다. 만료 `J001`(재발급 시도), 위조 / 형식 오류 `J002`,
   무효화 `J003`(재로그인)으로 구분해 클라이언트가 다음 동작을 판단할 수 있게 한다.
 - 발급하는 모든 토큰에 `jti`(UUID v7)를 넣는다. 토큰 무효화의 식별자다.
-- 토큰 무효화 저장소(`TokenBlacklist`)는 인터페이스만 제공하고 서비스가 구현한다. 여러 인스턴스가 공유해야 하므로
-  보통 Redis 를 쓰고, 항목은 토큰 만료 시각까지만 보관한다(`TokenBlacklist.remainingLifetime` 을 TTL 로 사용, 테스트에서는 `Clock` 을 받는 오버로드 사용).
+- 토큰 무효화 서비스(`TokenBlacklistService`)는 인터페이스를 제공하고 사용하는 서비스가 구현한다. 여러 인스턴스가 공유해야 하므로
+  보통 Redis 를 쓰고, 항목은 토큰 만료 시각까지만 보관한다(`TokenBlacklistService.remainingLifetime` 을 TTL 로 사용, 테스트에서는 `Clock` 을 받는 오버로드 사용).
   클레임 전체를 받으므로 `jti` 단위(토큰 하나)뿐 아니라 `sub` + `iat` 기준(사용자의 모든 토큰)으로도 무효화할 수 있다.
 - 표준 클레임(`sub`, `exp`, `iat`, `iss`)은 사용자 클레임으로 덮어쓸 수 없다.
 - 키 교체(`kid`)는 아직 지원하지 않는다. 토큰 종류당 키는 하나다.
@@ -39,7 +39,7 @@
 | `JwtAlgorithm` | 서명 방식 (`HS256`, `RS256`) |
 | `JwtErrorCode` | 토큰 검증 실패 코드 (`J001` 만료, `J002` 위조 / 형식 오류, `J003` 무효화) |
 | `InvalidJwtException` | 토큰 검증 실패 예외 |
-| `TokenBlacklist` | 토큰 무효화 저장소 인터페이스 (서비스가 구현) |
+| `TokenBlacklistService` | 토큰 폐기 및 폐기 여부 조회 인터페이스 (서비스가 구현) |
 
 ### `com.iturtle.spring.security.autoconfigure` (`common-security-webmvc-starter` 에 있음)
 
