@@ -3,6 +3,7 @@ package com.iturtle.spring.security.webmvc.autoconfigure;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iturtle.spring.security.webmvc.ApiAccessDeniedHandler;
 import com.iturtle.spring.security.webmvc.ApiAuthenticationEntryPoint;
+import com.iturtle.spring.security.webmvc.CurrentJwtClaimsArgumentResolver;
 import com.iturtle.spring.security.webmvc.JsonBodyWriter;
 import com.iturtle.spring.security.webmvc.SecurityErrorResponseWriter;
 import org.springframework.beans.factory.ObjectProvider;
@@ -15,7 +16,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.util.List;
 
 /**
  * Security 오류를 ApiBaseResponse 로 응답하는 빈을 등록한다. 각 빈은 같은 타입의 빈을 등록하면 대체된다.
@@ -72,6 +77,16 @@ public class CommonSecurityWebMvcAutoConfiguration {
     @ConditionalOnMissingBean
     public AccessDeniedHandler apiAccessDeniedHandler(SecurityErrorResponseWriter writer) {
         return new ApiAccessDeniedHandler(writer);
+    }
+
+    @Bean
+    WebMvcConfigurer currentJwtClaimsWebMvcConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+                resolvers.add(new CurrentJwtClaimsArgumentResolver());
+            }
+        };
     }
 
     // @Import 순서대로 평가되므로 Jackson 3 이 있으면 Jackson 3 을 쓴다.

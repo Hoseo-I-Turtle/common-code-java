@@ -8,6 +8,8 @@ import com.iturtle.spring.security.jwt.JwtErrorCode;
 import com.iturtle.spring.security.jwt.JwtProvider;
 import com.iturtle.spring.security.jwt.JwtProviders;
 import com.iturtle.spring.security.jwt.TokenBlacklistService;
+import com.iturtle.spring.security.jwt.VerifiedJwtClaims;
+import com.iturtle.spring.security.webmvc.CurrentJwtClaims;
 import com.iturtle.spring.security.webmvc.JwtAuthenticationFilter;
 import com.iturtle.spring.security.webmvc.JwtBlacklistFilter;
 import com.iturtle.spring.security.webmvc.SecurityErrorResponseWriter;
@@ -84,6 +86,23 @@ class SecurityIntegrationTest {
 
         assertEquals(200, response.getStatusCode().value());
         assertEquals("user", response.getBody());
+    }
+
+    @Test
+    void injectsVerifiedClaimsFromTheAccessToken() {
+        String token = accessToken("user");
+        JWTClaimsSet claims = jwtProviders.get("access").parse(token);
+
+        ResponseEntity<String> response = get("/me/claims", token);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals("user|" + claims.getJWTID() + "|" + claims.getExpirationTime().toInstant(), response.getBody());
+    }
+
+    @Test
+    void rejectsRequestParametersInPlaceOfVerifiedClaims() throws Exception {
+        assertError(get("/public/claims?subject=user&tokenId=fake&expiresAt=2030-01-01T00:00:00Z", null),
+                401, CommonErrorCode.UNAUTHORIZED);
     }
 
     @Test
@@ -210,6 +229,11 @@ class SecurityIntegrationTest {
         @GetMapping("/me")
         String me(@AuthenticationPrincipal UserDetails user) {
             return user.getUsername();
+        }
+
+        @GetMapping({"/me/claims", "/public/claims"})
+        String claims(@CurrentJwtClaims VerifiedJwtClaims claims) {
+            return claims.subject() + "|" + claims.tokenId() + "|" + claims.expiresAt();
         }
 
         @GetMapping("/admin/ping")
