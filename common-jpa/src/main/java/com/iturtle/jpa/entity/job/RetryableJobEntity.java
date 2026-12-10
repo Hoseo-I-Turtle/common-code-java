@@ -4,6 +4,7 @@ import com.iturtle.core.retry.BackoffPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import java.util.Optional;
  * {@link #requeue(Instant)} 로 되돌리는 정리를 둔다. 같은 작업이 다시 실행될 수 있으므로 작업은 다시 실행해도 안전하게 만든다.
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class RetryableJobEntity extends JobEntity<RetryableJobStatus> {
 

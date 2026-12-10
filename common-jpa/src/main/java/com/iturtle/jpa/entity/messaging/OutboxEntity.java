@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -36,6 +37,7 @@ import java.util.Optional;
  * </pre>
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class OutboxEntity<EVENT_TYPE, EVENT_ID> extends CreatedAtEntity {
 

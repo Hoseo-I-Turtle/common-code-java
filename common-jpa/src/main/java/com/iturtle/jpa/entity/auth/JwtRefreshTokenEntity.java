@@ -5,6 +5,7 @@ import com.iturtle.jpa.entity.CreatedAtEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -34,6 +35,7 @@ import java.util.UUID;
  * 회원별 / familyId 별 조회 인덱스는 자식 엔티티의 &#64;Table 에 선언한다.
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class JwtRefreshTokenEntity<SUBJECT_ID, REVOKE_REASON> extends CreatedAtEntity {
 

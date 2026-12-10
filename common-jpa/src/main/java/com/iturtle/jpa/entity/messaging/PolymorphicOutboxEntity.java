@@ -3,6 +3,7 @@ package com.iturtle.jpa.entity.messaging;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -14,6 +15,7 @@ import org.hibernate.type.SqlTypes;
  * Debezium Outbox Event Router 가 aggregatetype / aggregateid 컬럼으로 토픽과 키를 정할 때. 사용법은 OutboxEntity 참고.
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class PolymorphicOutboxEntity<EVENT_TYPE, AGGREGATE_TYPE, EVENT_ID>
         extends OutboxEntity<EVENT_TYPE, EVENT_ID> {

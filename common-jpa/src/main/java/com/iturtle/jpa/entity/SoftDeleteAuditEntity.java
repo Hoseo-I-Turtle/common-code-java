@@ -3,6 +3,8 @@ package com.iturtle.jpa.entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 import java.time.Instant;
 
@@ -13,6 +15,8 @@ import java.time.Instant;
  * (createdBy / updatedBy 와 같은 사용자).
  */
 @Getter
+@NoArgsConstructor
+@SuperBuilder
 @MappedSuperclass
 @EntityListeners(SoftDeleteAuditingListener.class)
 public abstract class SoftDeleteAuditEntity extends AuditEntity implements SoftDeletable {

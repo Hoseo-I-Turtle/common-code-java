@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -28,6 +29,7 @@ import java.time.Instant;
  * </pre>
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class InboxEntity<EVENT_TYPE, MESSAGE_ID> extends CreatedAtEntity {
 

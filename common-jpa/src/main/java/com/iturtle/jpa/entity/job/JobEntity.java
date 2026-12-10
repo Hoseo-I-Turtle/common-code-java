@@ -4,6 +4,7 @@ import com.iturtle.jpa.entity.CreatedAtEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -32,6 +33,7 @@ import java.time.Instant;
  * </pre>
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class JobEntity<JOB_STATUS> extends CreatedAtEntity {
 

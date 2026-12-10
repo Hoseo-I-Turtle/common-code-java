@@ -3,6 +3,8 @@ package com.iturtle.jpa.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
 
@@ -14,6 +16,8 @@ import org.springframework.data.annotation.LastModifiedBy;
  * 다른 값(예: 사번)을 넣으려면 AuditorAware&lt;String&gt; 빈을 직접 등록한다.
  */
 @Getter
+@NoArgsConstructor
+@SuperBuilder
 @MappedSuperclass
 public abstract class AuditEntity extends TimeEntity {
 

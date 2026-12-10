@@ -3,6 +3,7 @@ package com.iturtle.jpa.entity.storage;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -24,6 +25,7 @@ import org.hibernate.type.SqlTypes;
  * 인덱스는 상위 클래스(@MappedSuperclass)에 둘 수 없으므로 자식 엔티티가 선언한다.
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class PolymorphicStorageEntity<TARGET_TYPE> extends StorageEntity {
 

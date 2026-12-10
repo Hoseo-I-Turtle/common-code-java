@@ -4,6 +4,7 @@ import com.iturtle.jpa.entity.SoftDeleteTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 
 /**
  * 오브젝트 스토리지에 올린 파일의 기록을 지우지 않고 남긴다(soft delete). {@link SoftDeleteTimeEntity}(생성 · 수정 · 삭제 시각)에
@@ -23,6 +24,7 @@ import lombok.Getter;
  * </pre>
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class SoftDeleteStorageEntity extends SoftDeleteTimeEntity {
 

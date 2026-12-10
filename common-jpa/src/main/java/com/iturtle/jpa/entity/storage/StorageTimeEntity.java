@@ -4,6 +4,7 @@ import com.iturtle.jpa.entity.TimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 
 /**
  * 오브젝트 스토리지에 올린 파일의 기록. {@link TimeEntity}(생성 · 수정 시각)에 파일 정보만 더한다.
@@ -26,6 +27,7 @@ import lombok.Getter;
  * </pre>
  */
 @Getter
+@SuperBuilder
 @MappedSuperclass
 public abstract class StorageTimeEntity extends TimeEntity {
 
